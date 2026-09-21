@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+SKILLS_REPO="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+BACKUP_SUFFIX=".bak.$(date +%Y%m%d%H%M%S)"
+
+SKILL_TARGETS=(
+  "$HOME/.claude/skills"
+  "$HOME/.codex/skills"
+  "$HOME/.agents/skills"
+  "$HOME/.cursor/skills"
+  "$HOME/.gemini/config/skills"
+  "$HOME/.gemini/antigravity/skills"
+)
+
+AGENT_TARGETS=(
+  "$HOME/.claude/agents"
+  "$HOME/.codex/agents"
+  "$HOME/.cursor/agents"
+)
+
+ANTIGRAVITY_AGENT_TARGETS=(
+  "$HOME/.gemini/config/agents"
+)
+
+usage() {
+  cat <<'EOF'
+Usage: ./install
+
+Links every skill and agent in this repo into each harness's personal
+skills and agents directory (Claude Code, Codex, Cursor, Gemini/Antigravity).
+Safe to re-run: existing symlinks are repointed, real files are backed up,
+and links left dangling by a removed skill are pruned.
+EOF
+}
+
+backup_target() {
+  local target="$1"
+  local backup_path="${target}${BACKUP_SUFFIX}"
+
+  if [[ -e "$backup_path" || -L "$backup_path" ]]; then
+    echo "Backup path already exists: $backup_path" >&2
+    exit 1
+  fi
+
+  mv "$target" "$backup_path"
+  echo "Backed up $target to $backup_path"
+}
+
+link_path() {
+  local source="$1"
+  local target="$2"
+
+  if [[ -L "$target" ]]; then
+    if [[ "$(readlink "$target")" == "$source" ]]; then
+      return
+    fi
+    # A symlink holds no data, so repoint it instead of backing it up.
+    rm "$target"
+  elif [[ -e "$target" ]]; then
+    backup_target "$target"
+  fi
+
+  ln -s "$source" "$target"
+  echo "Linked $target -> $source"
+}
+
+prune_dangling() {
+  local target_dir="$1"
+
+  local link
+  for link in "$target_dir"/*; do
+    [[ -L "$link" && ! -e "$link" ]] || continue
+    [[ "$(readlink "$link")" == "$SKILLS_REPO"/* ]] || continue
+    rm "$link"
+    echo "Pruned $link"
+  done
+}
+
+link_children() {
+  local source_dir="$1"
+  shift
+
+  local target_dir child
+  for target_dir in "$@"; do
+    mkdir -p "$target_dir"
+    for child in "$source_dir"/*; do
+      [[ -e "$child" ]] || continue
+      link_path "$child" "$target_dir/$(basename "$child")"
+    done
+    prune_dangling "$target_dir"
+  done
+}
+
+case "${1:-}" in
+  "") ;;
+  -h|--help) usage; exit 0 ;;
+  *) echo "Unsupported argument: $1" >&2; usage >&2; exit 1 ;;
+esac
+
+link_children "$SKILLS_REPO/skills" "${SKILL_TARGETS[@]}"
+link_children "$SKILLS_REPO/agents" "${AGENT_TARGETS[@]}"
+# Antigravity (agy) defines agents as <name>/agent.md with its own frontmatter.
+link_children "$SKILLS_REPO/antigravity/agents" "${ANTIGRAVITY_AGENT_TARGETS[@]}"
+
+echo "Skills and agents linked from $SKILLS_REPO"
