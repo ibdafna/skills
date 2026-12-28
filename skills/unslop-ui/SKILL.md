@@ -1,15 +1,18 @@
 ---
 name: unslop-ui
-description: Use before drafting UI and for the first feedback pass on UI design, frontend screens, mockups, landing pages, and visual audits. Cut redundant copy and decoration, then check hierarchy, layout, data, icons, and motion before review or release.
+description: Use before drafting UI and for the first feedback pass on UI design, frontend screens, mockups, landing pages, and visual audits. Cut redundant copy and decoration, then check hierarchy, layout, optical math, data, icons, motion physics, touch, and focus before review or release.
 ---
 
 # Unslop UI
 
 ## When to use
 
-Before drafting any UI, identify the decision the reader needs to make.
-Open the design system, inspect the current render if one exists, and
-trace the data in rule 6. Pick a difficult record for the first draft.
+Before drafting any UI, identify the decision the reader needs to make and
+the mode of the surface. Operational tools (apps, dashboards, admin views)
+optimize for scan speed, consistency, and restraint. Persuasion or showcase
+surfaces (landing pages, onboarding) earn expressive polish. Open the
+design system, inspect the current render if one exists, and trace the
+data in rule 6. Pick a difficult record for the first draft.
 
 Make **the delete round** your first feedback pass on every draft.
 Run it before requesting design review or shipping. Remove the tells
@@ -17,7 +20,8 @@ below, render again, then adjust what remains. Finish with the audit.
 
 If the project has its own design file (such as `DESIGN.md`), read it
 alongside this skill. Use the product's tokens and components wherever
-examples differ.
+examples differ. Never override product requirements, accessibility, or
+the existing design system to satisfy a rule below.
 
 ## The Slop List
 
@@ -35,6 +39,12 @@ examples differ.
 9. **Default icons.** Question automatic Lucide installs on new sites.
    Remove hand-drawn SVGs mixed into a library.
 10. **Purple gradients.** Strip unrequested purple and off-palette washes.
+11. **Nested cards and side accent stripes.** Never nest cards inside cards,
+    and drop colored bars down one side of a rounded box. Use spacing, a
+    divider, or a full subtle border.
+12. **Dashboard heroes and filler metric grids.** Operational screens start
+    inside the task, not with a marketing hero, fake dashboard screenshot,
+    or default metric-card grid.
 
 ## 1. Delete the text and name things concretely
 
@@ -44,23 +54,26 @@ they can do, and what the action will cost? If yes, cut the line.
 - Under "Invite a teammate", drop "Enter their email below to invite
   them". Keep the Email label and the invitation's access level.
 - Above a chart titled "Requests per day", cut "This chart shows daily
-  requests". Keep the time range, units and any gaps in collection.
+  requests". Keep the time range, units, and any gaps in collection.
 - If the navigation and panel repeat a title, keep one visible heading.
-  Preserve accessible names, heading structure and recovery instructions.
+  Preserve accessible names, heading structure, and recovery instructions.
+- Cut SaaS filler ("command center", "seamless", "unlock clarity"). Name
+  buttons for the specific action ("Save API key", not "Continue") and
+  include recovery steps in error messages.
 
 Never use emoji or raw symbols such as `->`, `·`, `✓` or `•` in UI chrome.
 Split "Brand name · 3h" into separate name and time elements with a gap.
 Let the name wrap while the time stays intact. Preserve user content.
 
-Name tokens, classes and components for the control, state or job.
-Use `button-hover`, `border-focus` and `InviteButton`. Replace a vague
+Name tokens, classes, and components for the control, state, or job.
+Use `button-hover`, `border-focus`, and `InviteButton`. Replace a vague
 name like `button-quiet` with the actual role, such as `button-secondary`.
 
-## 2. Use one typeface and fewer sizes
+## 2. Use one typeface, fewer sizes, and optical alignment
 
 Choose one UI family. If the brand reserves serif for a marketing hero
 `h1`, forbid it in product UI. Check the diff for font imports, family
-overrides and shared heading styles that could leak across surfaces.
+overrides, and shared heading styles that could leak across surfaces.
 
 Start with three or four steps. On a new screen, try 20px for the title,
 16px for headings and primary content, and 14px for metadata. When the
@@ -72,7 +85,20 @@ prompt. A semantic `h1` needn't occupy 32px. Keep the sender and time
 at the same size and step the time down one neutral shade. Squint at
 the render to see whether the message still reads first.
 
-## 3. Group by proximity and align nested corners
+Apply these typography and optical alignment rules by default:
+
+- Set `font-variant-numeric: tabular-nums` on live counters, prices,
+  timers, and numeric table columns so digits align and never jitter.
+- Pair `text-wrap: balance` on headings with `text-wrap: pretty` on body
+  paragraphs, and use `-webkit-font-smoothing: antialiased` on macOS.
+- Align sidebar icons, labels, and counts on dedicated columns rather
+  than ad-hoc padding.
+- Align optically where geometry looks off: give icon+text buttons
+  slightly less padding on the icon side, reserve uniform title lines in
+  card grids so prices and buttons sit on one baseline, and match eye
+  height across portrait rows.
+
+## 3. Group by proximity, align nested corners, and keep edges quiet
 
 Use the spacing scale for every gap and inset. If the scale jumps from
 16px to 20px, replace every 18px spacing literal. Choose 16px within a
@@ -98,6 +124,12 @@ that satisfies the equation. Equal radii with positive padding widen
 the gap at the corners. If no tokens fit, simplify the nesting. Check
 the gap along the curve at high zoom.
 
+Keep 1px hairlines for structural seams (sidebars, table rows, inputs).
+For raised surfaces (cards, popovers, menus) prefer a subtle translucent
+shadow over heavy solid borders, and give photos a subtle inset outline
+(`outline: 1px solid rgba(0, 0, 0, 0.1); outline-offset: -1px`, lightened
+in dark mode) so light images do not melt into the background.
+
 ## 4. Give color a job
 
 Reserve the strongest accent for one primary action per screen.
@@ -114,7 +146,7 @@ check that a failed job still looks different from a queued one.
 ## 5. Use one icon system and size it in context
 
 On greenfield projects and marketing sites without a prescribed set,
-prefer Phosphor Icons, Hugeicons or Tabler. Compare the same few actions
+prefer Phosphor Icons, Hugeicons, or Tabler. Compare the same few actions
 at their intended size and pick one family. Skip the automatic Lucide
 install.
 
@@ -126,56 +158,105 @@ marks and dedicated product glyphs are separate assets.
   the arrow draws the eye before the link.
 - In an icon-only button, center the glyph in a generous hit target.
   Use the platform control height, give the button an accessible name
-  and tap near each edge to confirm the whole button responds.
+  (`aria-label`), and tap near each edge to confirm the whole button
+  responds.
 
-## 6. Design with real data, logos and backend limits
+## 6. Design with real data, honest geometry, and overflow guards
 
-Read the backend handler, API contract and database schema before
+Read the backend handler, API contract, and database schema before
 drawing the happy path. Check nullability, length limits, ordering,
-pagination and which actions the current user can take.
+pagination, and which actions the current user can take.
 
 Inspect an authorized sample. Reproduce its shape locally with private
-values removed. Keep long names, uneven counts, missing fields and
-outliers. Use official brand marks at their real aspect ratios.
+values removed. Keep long names, uneven counts, missing fields, and
+outliers. Use official brand marks at their real aspect ratios. Skip
+cliche placeholder names ("Sarah Chen", "Jane Doe").
 
 - Try the longest name beside an error and a retry action at phone width.
 - Plot the spike and the quiet days. Leave missing observations distinct
-  from zero. Avoid invented smooth curves and tidy round totals.
-- Render loading, empty, partial and failed responses. Offer Retry only
+  from zero. Use monotone interpolation so curves never draw false peaks
+  above measured values, and pick domain-true axis origins (start sleep
+  charts at noon so overnight spans do not split).
+- Fix geometric edge bugs: trim `strokeWidth / 2` off each end of rounded
+  segmented arcs so gaps stay visible, leave a 4-module quiet zone around
+  QR codes, and include bottom-sheet height in map camera fit padding.
+- Render loading, empty, partial, and failed responses. Offer Retry only
   when the operation can actually be repeated.
+- Enforce the CSS overflow floor: `min-width: 0` on flex/grid text columns,
+  `flex-shrink: 0` on avatars, icons, and badges, `overflow-wrap: anywhere`
+  on emails and URLs, top-align (`align-items: flex-start`) on rows that
+  can wrap, and `Intl.NumberFormat` / `Intl.DateTimeFormat` /
+  `Intl.PluralRules` for numbers, dates, and counts.
 
-## 7. Move only what changes
+## 7. Move only what changes, with real physics
 
-Use subtle motion to connect states or explain a change in geometry.
-When a row expands, let the details and following rows move together.
-Keep surrounding controls stable. Leave ordinary scrolling alone.
+First decide whether the interaction should animate at all:
 
-Start with the system timing. Try a shorter duration and compare both
-at normal speed. Reverse halfway through. Remove jumps, delayed input
-and any wait before the next action becomes available.
+- **100+ times/day or keyboard-initiated actions:** zero animation.
+- **Frequent navigation and hovers:** instant or near-imperceptible.
+- **Occasional UI (modals, drawers, toasts):** crisp, under 300ms.
+- **Rare moments (onboarding, major completion):** the only place for
+  expressive delight.
 
-Honor `prefers-reduced-motion` and the native reduced motion setting.
-Skip travel and show the final state immediately. Check that focus,
-selection and completion remain apparent without animation.
+When something does animate, use concrete physics:
+
+- Animate `transform` and `opacity` only. Never write `transition: all`.
+- Never use `ease-in` on UI and never start an entrance from `scale(0)`
+  (start from `scale(0.95)` + `opacity: 0`). Use strong `ease-out`
+  (`cubic-bezier(0.23, 1, 0.32, 1)`) for enters and exits.
+- Use CSS transitions rather than keyframes for rapid interactions so
+  they stay interruptible mid-flight.
+- Anchor popovers and menus at their trigger (`transform-origin`), add
+  `visibility: hidden` to closed mounted overlays so they leave tab order,
+  and fade then collapse height when deleting a list row so the list does
+  not jump.
+- Protect destructive actions with hold-to-confirm (slow fill ~2s, fast
+  drain ~0.2s), confirmation, or undo. Use a safe triangle on nested hover
+  menus and drop tooltip delay to 0ms when moving across adjacent controls.
+- Honor `prefers-reduced-motion` and the native reduced-motion setting:
+  replace travel with a gentle fade or instant state, keeping focus and
+  selection clear.
+
+## 8. Mobile, touch, and focus hygiene
+
+- Gate `:hover` behind `@media (hover: hover) and (pointer: fine)` so
+  touch taps never leave stuck hover states.
+- Pair `-webkit-tap-highlight-color: transparent` with an explicit
+  `:active` press state (such as `scale(0.97)`).
+- Add `touch-action: manipulation`, `overscroll-behavior: contain` in
+  modals and sheets, `100dvh`/`100svh` instead of `100vh`, `16px` minimum
+  font size on touch inputs so iOS Safari never zooms, and
+  `env(safe-area-inset-*)` on full-bleed layouts.
+- Set `color-scheme: dark` on dark roots. Keep visible `:focus-visible`
+  rings (never `outline: none` without a replacement), use semantic
+  `<button>` for actions and `<a>` for navigation, never block paste, and
+  use `aria-live="polite"` for async status updates.
 
 ## Pre-Ship 60-Second Unslop Audit
 
 Before calling UI ready, compare rendered screenshots side by side in
-light and dark on desktop and mobile. For inputs, include the keyboard
-open and closed. Use the live render for interaction checks.
+light and dark on desktop and mobile. Compare before and after from the
+**same starting state** (matching records, filters, selection, scroll
+position, viewport, and theme). For inputs, include the keyboard open
+and closed. Use the live render for interaction checks.
 
-1. Can you cut another eyebrow, repeated title or line of narration?
-2. Do groups read clearly without decorative rules, glows or washes?
-3. Do one UI family and a tight scale put the task first?
-4. Are gaps on scale, labels close and adjacent controls aligned?
+1. Can you cut another eyebrow, repeated title, nested card, or line of narration?
+2. Do groups read clearly without decorative rules, side stripes, glows, or washes?
+3. Do one UI family, a tight scale, `tabular-nums`, and optical alignment put the task first?
+4. Are gaps on scale, labels close, baselines even, and adjacent controls aligned?
 5. Do nested curves share a center and keep an even gap?
-6. Is one action primary, with legible metadata, status and focus?
+6. Is one action primary, with legible metadata, status, and `:focus-visible` rings?
 7. Is chrome free of emoji and raw symbols, with one consistent icon set?
-8. Are inline icons subordinate and icon buttons easy to hit?
-9. Do actual logos, outliers, long strings, errors and empty states fit?
-10. Does motion explain a change and still work with reduced motion?
+8. Are inline icons subordinate and icon buttons easy to hit with `aria-label`?
+9. Do actual logos, honest charts, long strings, overflow guards, errors, and empty states hold?
+10. Does motion obey the frequency gate, stay interruptible, gate hover on touch, and honor reduced motion?
 
 Fix misses and recapture the affected views before review.
 
-Adapted from [Hewar's "How I unslop design"](https://x.com/hewarsaber/status/2133864530132214094)
-and its embedded posts on concentric corners and icon libraries.
+For deep dives on specific passes, reach for `emil-design-eng` (motion recipes),
+`break-ui` (worst-case stress testing), `mobile-native` (native phone feel), or
+`web-design-guidelines` (mechanical accessibility and form audit).
+
+Adapted from [Hewar's "How I unslop design"](https://x.com/hewarsaber/status/2133864530132214094),
+with mechanics synthesized from Emil Kowalski, Jakub Krehel, Leo Stehlik,
+Jaimin, Luckforest, Vercel Web Interface Guidelines, and Impeccable.
