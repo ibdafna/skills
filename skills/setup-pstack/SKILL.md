@@ -1,6 +1,7 @@
 ---
 name: setup-pstack
 description: Configure which models pstack uses per role on this machine, for whichever harness you run (Cursor, Claude Code, Codex CLI). Detects your available models and writes a shared config file that overrides the skill defaults. Use for /setup-pstack, "configure pstack models", or changing pstack's model choices.
+disable-model-invocation: true
 ---
 
 # Setup pstack

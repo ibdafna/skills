@@ -17,7 +17,7 @@ pstack runs on Cursor (IDE and CLI), Claude Code, and Codex CLI. The skills desc
 | Todo list | Built-in todo list | `TodoWrite` | `update_plan` | A numbered checklist at the top of the reply, updated each turn. |
 | Ask the user a structured question | `AskQuestion` | `AskUserQuestion` | `request_user_input` | A plain question in the reply. |
 | Recurring wake or heartbeat | `/loop` | `/loop` | None. Run the watcher (`scripts/watch-pr/watch-pr`) or a `sleep` loop in a blocking shell call | Blocking watcher command with a timeout. |
-| Skill authoring skill | `create-skill` (built-in) | `skill-creator` (Anthropic's skill, install it when absent) | `$skill-creator` (bundled) | Follow `playbooks/authoring-a-skill.md` and validate by hand. |
+| Skill authoring skill | `writing-for-agents` (or built-in `create-skill`) | `writing-for-agents` | `writing-for-agents` (or bundled `$skill-creator`) | Follow `playbooks/authoring-a-skill.md` and validate by hand. |
 | Slash invocation | `/name` | `/name` or `/pstack:name` | `$name` | Say "use the `<name>` skill". |
 | Review bots on PRs | Bugbot | Claude code review | Codex review | Any automated reviewer; the triage rules in `references/bugbot-triage.md` apply to all of them. |
 
